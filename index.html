@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>stream.vitax.com | Víťa X</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #0f0f1a;
+    color: white;
+}
+
+header {
+    background: linear-gradient(90deg, #6a00ff, #ff00c8);
+    padding: 15px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.container {
+    display: flex;
+    height: calc(100vh - 70px);
+}
+
+.stream-section {
+    flex: 3;
+    padding: 20px;
+}
+
+video {
+    width: 100%;
+    border-radius: 15px;
+    background: black;
+    box-shadow: 0 0 20px #6a00ff;
+}
+
+.chat-section {
+    flex: 1;
+    background: #1b1b2e;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+}
+
+#chatBox {
+    flex: 1;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
+
+input {
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    margin: 5px 0;
+}
+
+button {
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    margin: 5px 0;
+    background: #6a00ff;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #8f2fff;
+}
+
+#loginScreen {
+    position: fixed;
+    inset: 0;
+    background: #000000ee;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 999;
+}
+</style>
+</head>
+
+<body>
+
+<div id="loginScreen">
+    <h2>Víťa X - Přihlášení</h2>
+    <input type="password" id="adminPassword" placeholder="Admin heslo">
+    <button onclick="adminLogin()">Přihlásit se jako admin</button>
+    <button onclick="guestLogin()">Jsem host</button>
+    <p id="loginMsg"></p>
+</div>
+
+<header>🎥 Víťa X - LIVE</header>
+
+<div class="container">
+
+    <div class="stream-section">
+        <h2>Živý přenos</h2>
+        <video id="video" autoplay playsinline></video>
+        <br>
+        <button id="streamBtn" onclick="startStream()" disabled>
+            Zapnout kameru + mikrofon
+        </button>
+    </div>
+
+    <div class="chat-section">
+        <h3>💬 Chat</h3>
+        <div id="chatBox"></div>
+        <input type="text" id="chatInput" placeholder="Napiš zprávu...">
+        <button onclick="sendMessage()">Odeslat</button>
+    </div>
+
+</div>
+
+<script>
+
+let isAdmin = false;
+
+// ===== ADMIN LOGIN =====
+function adminLogin() {
+    const pass = document.getElementById("adminPassword").value;
+
+    if(pass === "vitax2026") {
+        isAdmin = true;
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("streamBtn").disabled = false;
+        alert("Vítej Víťa X 👑");
+    } else {
+        document.getElementById("loginMsg").innerText = "Špatné heslo!";
+    }
+}
+
+// ===== GUEST LOGIN =====
+function guestLogin() {
+    document.getElementById("loginScreen").style.display = "none";
+}
+
+// ===== STREAM (jen admin) =====
+function startStream() {
+    if(!isAdmin) {
+        alert("Jen admin může streamovat!");
+        return;
+    }
+
+    navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+    .then(stream => {
+        document.getElementById("video").srcObject = stream;
+    })
+    .catch(() => {
+        alert("Musíš povolit kameru a mikrofon!");
+    });
+}
+
+// ===== CHAT =====
+function sendMessage() {
+    const input = document.getElementById("chatInput");
+    const message = input.value;
+    if(message.trim() === "") return;
+
+    addMessage("Viewer", message);
+    input.value = "";
+}
+
+function addMessage(user, text) {
+    const chatBox = document.getElementById("chatBox");
+    const msg = document.createElement("p");
+    msg.innerHTML = "<b>" + user + ":</b> " + text;
+    chatBox.appendChild(msg);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+</script>
+
+</body>
+</html>
